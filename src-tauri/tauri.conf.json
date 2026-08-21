@@ -13,6 +13,18 @@
         "height": 750,
         "resizable": true,
         "fullscreen": false
+      },
+      {
+        "label": "companion",
+        "title": "AI Companion",
+        "width": 340,
+        "height": 420,
+        "resizable": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "focus": false,
+        "visible": true
       }
     ],
     "security": {

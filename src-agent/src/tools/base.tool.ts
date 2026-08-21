@@ -1,11 +1,20 @@
-import { RiskLevel, ToolParameterSchema, ToolContext, ToolResult } from './types.js';
+import { ToolRiskLevel, ToolParameterSchema, ToolContext, ToolResult } from './types.js';
 import { Logger } from '../utils/logger.js';
-import { AppError } from '../utils/errorHandler.js';
+import { ToolInputValidationError } from './errors.js';
 
-export abstract class BaseTool {
+export interface Tool {
+  readonly name: string;
+  readonly description: string;
+  readonly riskLevel: ToolRiskLevel;
+  readonly parameters: ToolParameterSchema;
+  validateInput(args: Record<string, unknown>): void;
+  execute(args: Record<string, unknown>, context: ToolContext): Promise<ToolResult>;
+}
+
+export abstract class BaseTool implements Tool {
   public abstract readonly name: string;
   public abstract readonly description: string;
-  public abstract readonly riskLevel: RiskLevel;
+  public abstract readonly riskLevel: ToolRiskLevel;
   public abstract readonly parameters: ToolParameterSchema;
 
   protected logger: Logger;
@@ -14,23 +23,23 @@ export abstract class BaseTool {
     this.logger = new Logger(`Tool:${this.constructor.name}`);
   }
 
-  public async run(args: Record<string, unknown>, context: ToolContext): Promise<ToolResult> {
-    this.logger.info(`Executing tool "${this.name}" [Risk: ${this.riskLevel}]`);
-    try {
-      this.validateWorkspaceBoundary(args, context);
-      return await this.execute(args, context);
-    } catch (error: unknown) {
-      const errorMsg = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Execution failed for tool "${this.name}": ${errorMsg}`);
-      return {
-        success: false,
-        output: '',
-        error: errorMsg,
-      };
+  public validateInput(args: Record<string, unknown>): void {
+    if (!args || typeof args !== 'object') {
+      throw new ToolInputValidationError(`Arguments for tool "${this.name}" must be a valid object.`);
+    }
+
+    if (this.parameters && this.parameters.required) {
+      for (const requiredField of this.parameters.required) {
+        if (args[requiredField] === undefined || args[requiredField] === null) {
+          throw new ToolInputValidationError(
+            `Missing required parameter "${requiredField}" for tool "${this.name}".`
+          );
+        }
+      }
     }
   }
 
-  protected abstract execute(
+  public abstract execute(
     args: Record<string, unknown>,
     context: ToolContext
   ): Promise<ToolResult>;
@@ -41,9 +50,8 @@ export abstract class BaseTool {
       const workspace = context.allowedWorkspace.toLowerCase();
 
       if (!targetPath.startsWith(workspace)) {
-        throw new AppError(
-          `Security Exception: Target path "${args.path}" outside allowed workspace boundary "${context.allowedWorkspace}"`,
-          'SECURITY_SANDBOX_VIOLATION'
+        throw new ToolInputValidationError(
+          `Security Exception: Target path "${args.path}" is outside allowed workspace boundary "${context.allowedWorkspace}"`
         );
       }
     }

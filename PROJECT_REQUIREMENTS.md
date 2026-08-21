@@ -115,7 +115,8 @@ Given your background, we recommend using **Electron** with **Vue 3** and **Type
 * **Desktop Wrapper:** Electron (running Node.js 20+).
 * **Agent Engine:** A custom, lightweight TypeScript-based Agent Loop for absolute control, transparency, and simplicity.
 * **LLM Engine:**
-  - *Local:* Ollama (serving Llama-3-8B-Instruct or Qwen-2.5-Coder-7B).
+  - *Remote / NIM:* NVIDIA NIM Free API (`meta/llama-3.1-8b-instruct` or `meta/llama-3.3-70b-instruct`).
+  - *Local:* Ollama (serving Llama-3.1-8B-Instruct or Qwen-2.5-Coder-7B).
   - *Remote:* OpenAI API / Anthropic API (for fallback/advanced coding tasks).
 * **Speech-to-Text:** Whisper API (Remote) or `@xenova/transformers` / local Whisper.node (Local).
 * **Local Memory:** Lowdb (JSON database) for preferences, combined with simple semantic JSON files.
