@@ -1,0 +1,103 @@
+<script setup lang="ts">
+import { useAgentStore } from '../store/agentStore';
+
+const store = useAgentStore();
+</script>
+
+<template>
+  <Teleport to="body">
+    <div v-if="store.isSettingsOpen" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
+      <div
+        class="bg-dark-card border-l border-dark-border w-full max-w-md h-full p-6 flex flex-col justify-between shadow-2xl animate-slide-in">
+        <div>
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-dark-border pb-4 mb-6">
+            <h2 class="text-sm font-bold text-dark-text flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-500" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Assistant Settings
+            </h2>
+            <button type="button"
+              class="text-dark-muted hover:text-dark-text text-xs p-1 rounded bg-dark-bg border border-dark-border"
+              @click="store.isSettingsOpen = false">
+              ✕ Close
+            </button>
+          </div>
+
+          <!-- Options List -->
+          <div class="space-y-5 text-xs">
+            <!-- Workspace Boundary -->
+            <div>
+              <label class="block font-semibold text-dark-text mb-1">Restricted Workspace Root Path</label>
+              <input v-model="store.settings.workspacePath" type="text"
+                class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-xs font-mono text-dark-text" />
+              <p class="text-[10px] text-dark-muted mt-1">Git and file tools are sandboxed inside this root directory.
+              </p>
+            </div>
+
+            <!-- LLM Engine Selection -->
+            <div>
+              <label class="block font-semibold text-dark-text mb-1">LLM Model Provider</label>
+              <select v-model="store.settings.llmModel"
+                class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-xs text-dark-text">
+                <optgroup label="Google AI Studio (Gemini)">
+                  <option value="gemini-3.6-flash">Gemini 3.6 Flash (Recommended)</option>
+                  <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                </optgroup>
+                <optgroup label="NVIDIA NIM (Free API)">
+                  <option value="meta/llama-3.1-8b-instruct">Llama 3.1 8B (NVIDIA NIM Free)</option>
+                  <option value="meta/llama-3.3-70b-instruct">Llama 3.3 70B (NVIDIA NIM Free)</option>
+                  <option value="meta/llama-3.1-70b-instruct">Llama 3.1 70B (NVIDIA NIM Free)</option>
+                  <option value="nvidia/neva-22b">NVIDIA Neva 22B Vision</option>
+                  <option value="mistralai/mixtral-8x22b-instruct-v0.1">Mixtral 8x22B (NVIDIA Free)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Toggles -->
+            <div class="flex items-center justify-between p-3 bg-dark-bg/60 border border-dark-border rounded-xl">
+              <div>
+                <span class="font-semibold text-dark-text block">Show Desktop Companion</span>
+                <span class="text-[10px] text-dark-muted">Floating AI orb widget on Windows desktop</span>
+              </div>
+              <input v-model="store.settings.showDesktopCompanion" type="checkbox"
+                class="w-4 h-4 accent-brand-500 rounded" />
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-dark-bg/60 border border-dark-border rounded-xl">
+              <div>
+                <span class="font-semibold text-dark-text block">Auto-Start on Boot</span>
+                <span class="text-[10px] text-dark-muted">Launch tray application when Windows starts</span>
+              </div>
+              <input v-model="store.settings.autoStartOnBoot" type="checkbox"
+                class="w-4 h-4 accent-brand-500 rounded" />
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-dark-bg/60 border border-dark-border rounded-xl">
+              <div>
+                <span class="font-semibold text-dark-text block">Voice Replies (TTS)</span>
+                <span class="text-[10px] text-dark-muted">Speak assistant answers using local Web Speech API</span>
+              </div>
+              <input v-model="store.settings.ttsVoiceEnabled" type="checkbox"
+                class="w-4 h-4 accent-brand-500 rounded" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-4 border-t border-dark-border flex justify-end">
+          <button type="button"
+            class="bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs px-5 py-2 rounded-xl transition-colors"
+            @click="store.isSettingsOpen = false">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
